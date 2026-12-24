@@ -1,0 +1,98 @@
+# Builds Setup.exe on a clean Windows computer at GitHub, installs it there as a test,
+# and adds it to a release that already exists.
+# To start it: Actions tab > "Release Setup.exe" > "Run workflow".
+name: Release Setup.exe
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release that gets Setup.exe
+        required: true
+        default: v1.1
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    env:
+      TAG: ${{ inputs.tag }}
+      SETUP: All Sheba Video Downloader Setup.exe
+      ASSET: All.Sheba.Video.Downloader.Setup.exe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+
+      # Exact versions, checked against the SHA-256 that each project publishes.
+      # When you change one, update THIRD-PARTY-NOTICES.md too.
+      - name: Get the helper tools
+        run: |
+          $files = [ordered]@{
+            'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_win.zip' = '838224680e56894d2873fad6441c29a6f52641d96f7ecfd03dd3c799be53a9d7'
+            'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' = 'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
+            'https://github.com/denoland/deno/releases/download/v2.9.10/deno-x86_64-pc-windows-msvc.zip' = 'a450f28de01bcad49005eb4a1963883e871c19a0a1f642292882e5d079f3482d'
+          }
+          $dl = "$env:RUNNER_TEMP\dl"
+          $tools = "$env:RUNNER_TEMP\tools"
+          New-Item -ItemType Directory -Force $dl, $tools | Out-Null
+          Set-Location $dl
+          [string[]]$urls = $files.Keys
+          curl.exe --fail --silent --show-error --location --retry 3 --parallel --remote-name-all $urls
+          if ($LASTEXITCODE) { throw 'A download failed' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($url in $urls) {
+            $zip = Split-Path $url -Leaf
+            if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $files[$url]) { throw "$zip is not the expected file" }
+            "Checked $zip"
+          }
+          $yt = "$tools\yt-dlp-2026.12.12"
+          [IO.Compression.ZipFile]::ExtractToDirectory("$dl\yt-dlp_win.zip", $yt)
+          New-Item -ItemType File "$yt\ready" | Out-Null   # tells the app that this copy is complete
+          [IO.Compression.ZipFile]::ExtractToDirectory("$dl\ffmpeg-9.1-essentials_build.zip", "$dl\ffmpeg")
+          [IO.Compression.ZipFile]::ExtractToDirectory("$dl\deno-x86_64-pc-windows-msvc.zip", "$dl\deno")
+          Get-ChildItem "$dl\ffmpeg", "$dl\deno" -Recurse -Include ffmpeg.exe, ffprobe.exe, deno.exe | Copy-Item -Destination $tools
+          Get-ChildItem $tools | Select-Object Name, Length
+
+      - name: Build
+        run: .\source\build.ps1 -Tools "$env:RUNNER_TEMP\tools" -Work "$env:RUNNER_TEMP\work"
+
+      - name: Install it and check that the app opens
+        run: |
+          $setup = Start-Process "$PWD\$env:SETUP" -PassThru
+          if (-not $setup.WaitForExit(240000)) { throw 'Setup did not finish' }
+          Start-Sleep -Seconds 5
+          $app = Get-Process AllShebaVideoDownloader -ErrorAction SilentlyContinue
+          if (-not $app) { throw 'The app did not open after Setup' }
+          "App is open: $($app.MainWindowTitle)"
+          foreach ($place in 'DesktopDirectory', 'Programs') {
+            $link = Join-Path ([Environment]::GetFolderPath($place)) 'All Sheba Video Downloader.lnk'
+            if (-not (Test-Path $link)) { throw "Missing icon: $link" }
+          }
+          'Desktop and Start menu icons are there'
+          $bin = "$env:LOCALAPPDATA\AllShebaVideoDownloader\bin"
+          $yt = (Get-Item "$bin\yt-dlp-*\yt-dlp.exe").FullName
+          foreach ($tool in @($yt, '--version'), @("$bin\ffmpeg.exe", '-version'), @("$bin\ffprobe.exe", '-version'), @("$bin\deno.exe", '--version')) {
+            $answer = & $tool[0] $tool[1]
+            if ($LASTEXITCODE) { throw "$($tool[0]) does not run" }
+            "$(Split-Path $tool[0] -Leaf): $(@($answer)[0])"
+          }
+
+      - name: Add Setup.exe to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$SETUP" "$ASSET"
+          sha=$(sha256sum "$ASSET" | cut -c1-64 | tr a-f A-F)
+          gh release upload "$TAG" "$ASSET" --clobber
+          # The release notes show the SHA-256 of Setup.exe, so put the new one there.
+          gh release view "$TAG" --json body --jq .body | sed -E "s/[0-9A-Fa-f]{64}/$sha/" > notes.md
+          gh release edit "$TAG" --notes-file notes.md
+          echo "$ASSET $sha"
