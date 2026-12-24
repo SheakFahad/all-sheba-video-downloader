@@ -1,6 +1,18 @@
 # All Sheba Video Downloader
 
-A small Windows app that downloads public videos from YouTube and Facebook. Paste a link, choose a quality, press Download.
+A free, small Windows app that downloads public videos from YouTube and Facebook. Paste a link, choose a quality, press Download.
+
+## Download
+
+**[Download the latest Setup.exe](https://github.com/SheakFahad/all-sheba-video-downloader/releases/latest)** (about 147 MB, under "Assets")
+
+Needs 64-bit Windows 10 or 11, and an internet connection.
+
+1. Double-click the Setup file. The app opens by itself when it is ready.
+2. The app is not code-signed, so Windows may show "Windows protected your PC". If you downloaded it from this page, choose **More info**, then **Run anyway**.
+3. Copy a video link, press **Paste**, choose a quality, press **Download**. The video is saved in your Downloads folder.
+
+If downloads stop working, press **Update** in the app. To remove the app, open Settings > Apps > Installed apps.
 
 ## Features
 
@@ -8,10 +20,6 @@ A small Windows app that downloads public videos from YouTube and Facebook. Past
 - Prefers H.264 video with AAC sound, which most players can open
 - One-click Setup with everything included, no commands to type
 - Checks for a newer yt-dlp once a day
-
-## Requirements
-
-64-bit Windows 10 or 11, and an internet connection.
 
 ## Build
 
@@ -23,7 +31,7 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 The build needs a folder with `ffmpeg.exe`, `ffprobe.exe`, `deno.exe` and an unpacked `yt-dlp-<version>` folder. An installed copy of the app already has one, and the script uses it by default. Pass `-Tools <folder>` to use another.
 
-It creates `All Sheba Video Downloader Setup.exe` and a zip to share, next to the `source` folder. These files are too large for the repository, so they are not included here.
+It creates `All Sheba Video Downloader Setup.exe` and a zip to share, next to the `source` folder. These files are too large for the repository, so Setup.exe is on the Releases page instead.
 
 ## Files
 
@@ -36,6 +44,8 @@ It creates `All Sheba Video Downloader Setup.exe` and a zip to share, next to th
 
 ## Built with
 
-[yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) and [Deno](https://github.com/denoland/deno). Each has its own license.
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org) and [Deno](https://github.com/denoland/deno). Setup.exe includes them, each under its own license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Download only videos you own or have permission to save.
+## Fair use
+
+Download only videos you own or have permission to save, and follow the terms of the site they come from. This app is not made or endorsed by YouTube or Facebook.
