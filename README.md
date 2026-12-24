@@ -1,6 +1,6 @@
 # All Sheba Video Downloader
 
-A free, small Windows app that downloads public videos from YouTube and Facebook. Paste a link, choose a quality, press Download.
+A free **all video downloader for Windows**. Save public videos from YouTube, Facebook and more in HD, up to 4K, or as MP3. Paste a link, choose a quality, press Download.
 
 ## Download
 
