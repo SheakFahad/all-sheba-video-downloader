@@ -1,0 +1,21 @@
+ALL SHEBA VIDEO DOWNLOADER
+
+INSTALL
+1. "All Sheba Video Downloader Setup" double-click koro.
+   "Windows protected your PC" dekhale: More info > Run anyway.
+2. Ar kichu korte hobe na. Install sesh hole app nije khule jabe.
+   Desktop ar Start menu-te icon thakbe.
+
+VIDEO NAMANO
+1. YouTube ba Facebook video-r link copy koro.
+2. App-e Paste chap dao, quality select koro, Download chap dao.
+3. Video "Downloads" folder-e thakbe.
+
+Shudhu public video namano jay. Private ba login-lage emon video namano jay na.
+Age kaj korto, ekhon korche na? App-er "Update" button chap dao.
+
+LAGBE: 64-bit Windows 10 ba 11, ar internet.
+MUCHTE: Settings > Apps > Installed apps > All Sheba Video Downloader > Uninstall.
+
+Er bhitore ache: yt-dlp (github.com/yt-dlp/yt-dlp), FFmpeg GPL build
+(ffmpeg.org, gyan.dev/ffmpeg/builds), Deno (github.com/denoland/deno).
