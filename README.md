@@ -4,7 +4,7 @@ A free **all video downloader for Windows**. Save public videos from YouTube, Fa
 
 ## Download
 
-**[Download the latest Setup.exe](https://github.com/SheakFahad/all-sheba-video-downloader/releases/latest)** (about 147 MB, under "Assets")
+**[Download Setup.exe](https://github.com/SheakFahad/all-sheba-video-downloader/releases/latest/download/All.Sheba.Video.Downloader.Setup.exe)** (about 141 MB) · [All versions](https://github.com/SheakFahad/all-sheba-video-downloader/releases)
 
 Needs 64-bit Windows 10 or 11, and an internet connection.
 
@@ -41,6 +41,7 @@ It creates `All Sheba Video Downloader Setup.exe` and a zip to share, next to th
 | `source/Setup.cs` | The installer |
 | `source/build.ps1` | Builds the app, Setup and zip |
 | `source/Install korar niyom.txt` | Install guide in Bangla (Latin letters) |
+| `.github/workflows/release.yml` | Builds and tests Setup.exe on GitHub, then adds it to a release |
 
 ## Built with
 
